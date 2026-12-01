@@ -79,8 +79,23 @@ func (p *Pool) Contains(key TxKey) bool {
 //  3. add tx at the back of the list using PushBack(tx), and its entry to the map.
 func (p *Pool) Insert(tx Tx) error {
 	p.mu.Lock()
+	// return ErrTxInPool if the key of tx is in the map
+	key := tx.Key()
+	e, ok := p.txs[key]
+	if ok {
+		p.mu.Unlock()
+		return ErrTxInPool
+	}
+	// return ErrInvalidTx if p.app.IsValid rejects tx;
+	if !p.app.IsValid(tx) {
+		p.mu.Unlock()
+		return ErrInvalidTx
+	}
+	// add tx at the back of the list using PushBack(tx), and its entry to the map.
+	e = p.fifo.PushBack(tx)
+	p.txs[key] = e
 	defer p.mu.Unlock()
-	return nil // TODO: dedup with the map, p.app.IsValid, then store in the list and the map (section 6)
+	return nil
 }
 
 // Remove deletes a transaction from the pool. It returns true if the pool

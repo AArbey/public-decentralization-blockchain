@@ -229,7 +229,13 @@ go test -race -run 'TestInvalid|TestFIFO|TestConcurrentInsert' -v
 Suppose that `Insert` called `IsValid` *before* looking the transaction up in the map.
 Alice holds 100, and the node receives her transfer of 30 to Bob 4 times.
 What does the node then believe Alice holds?
+
+ANSWER : -10
+
 What happens when she then sends 20 to Carol?
+
+ANSWER : The node will reject the transfer of 20 to Carol because it believes Alice has a negative balance (-10), which is invalid.
+
 The test `TestDedup` checks a similar scenario (a transfer of 60 received twice, then one of 40); you can run it with the following command:
 
 ```sh

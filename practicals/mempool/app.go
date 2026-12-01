@@ -48,7 +48,17 @@ func NewBank(genesis map[string]uint64) *Bank {
 //
 // [Task] Implement it.
 func apply(state map[string]uint64, tx Tx) bool {
-	return false // TODO: decode the transfer, check it, then move the amount (section 5)
+	// First decode the transfer
+	transfer, err := DecodeTransfer(tx)
+	//  transfer is valid when it decodes, its amount is positive, and
+	// the sender holds at least that amount
+	if err == nil && transfer.Amount > 0 && state[transfer.From] >= transfer.Amount {
+		// Move the amount from the sender to the receiver
+		state[transfer.From] -= transfer.Amount
+		state[transfer.To] += transfer.Amount
+		return true
+	}
+	return false
 }
 
 // IsValid validates tx against the check state, and applies it there.
